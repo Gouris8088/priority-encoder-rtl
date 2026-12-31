@@ -1,4 +1,3 @@
-
 module round_robin_arbiter (
     input clk,
     input rst,
@@ -8,7 +7,7 @@ module round_robin_arbiter (
     output reg valid
 );
 
-reg [1:0] priority;
+reg [1:0] priority_ptr;
 integer i;
 reg found;
 
@@ -18,8 +17,8 @@ always @(*) begin
     found = 1'b0;
 
     for (i = 0; i < 4; i = i + 1) begin
-        if (!found && req[(priority + i) % 4]) begin
-            grant[(priority + i) % 4] = 1'b1;
+        if (!found && req[(priority_ptr + i) % 4]) begin
+            grant[(priority_ptr + i) % 4] = 1'b1;
             valid = 1'b1;
             found = 1'b1;
         end
@@ -28,9 +27,9 @@ end
 
 always @(posedge clk or posedge rst) begin
     if (rst)
-        priority <= 2'd0;
+       priority_ptr <= 2'd0;
     else if (accept && valid)
-        priority <= (priority + 1'b1) % 4;
+        priority_ptr <= (priority_ptr + 1'b1) % 4;
 end
 
 endmodule
